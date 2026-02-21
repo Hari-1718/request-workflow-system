@@ -1,74 +1,51 @@
 # Request Workflow System
 
-A robust, full-stack request management system built with Next.js 15, TypeScript, and Tailwind CSS. This system allows users to create, submit, and review requests through a strictly enforced state machine.
+This is my implementation of a Full-Stack Request Management System. I built this to handle organizational requests with a strict, role-based workflow using Next.js 15 and TypeScript.
 
-## 🚀 Features
+## 💡 The Problem I Solved
+In many organizations, requests (like hardware upgrades or access permissions) often get lost or move through invalid states. I built this system to ensure that every request follows a predefined lifecycle—from a Draft to either Approved, Rejected, or Cancelled—with roles (Creator and Reviewer) having specific permissions at each step.
 
-- **Role-Based Access Control**: Separate permissions for `Creator` and `Reviewer` roles.
-- **Strict Workflow Enforcement**: Backend-validated status transitions.
-- **Dynamic UI**: A premium dashboard with real-time feedback and micro-interactions.
-- **In-Memory Storage**: Runs instantly without external database setup.
-- **Input Validation**: Powered by Zod for robust data integrity.
+## 🚀 Key Features
+- **Workflow State Machine**: I implemented a centralized logic to handle transitions. For example, a request can only move to 'Approved' if it's currently in 'Submitted' status.
+- **Role Switching (Simulation)**: Since I wanted to make it easy for anyone to test both perspectives (Creator & Reviewer) without setting up a full Auth system, I added a quick role switcher in the header.
+- **Real-time Feedback**: The dashboard updates counts and UI actions instantly based on the current user's role and the request's status.
+- **Type Safety**: I used Zod for all form and API validations to make the app robust and prevent invalid data from entering the system.
 
-## 🛠️ Tech Stack
+## 🛠️ Tech Stack I Used
+- **Framework**: Next.js 15 (App Router)
+- **Styling**: Tailwind CSS 4 for a clean, modern look.
+- **Logic**: TypeScript for safety and Zod for validation.
+- **Icons**: Lucide React for a premium feel.
+- **Storage**: I used an In-memory singleton store (as per the PRD) to keep things simple and fast for local setup.
 
-- **Frontend**: Next.js (App Router), React 19, Tailwind CSS 4.
-- **Backend**: Next.js API Routes.
-- **Validation**: Zod.
-- **Icons**: Lucide React.
-- **State Management**: React State + In-memory Class Store.
-
-## 🏗️ Workflow Logic
-
-| Current Status | Targeted Status | Allowed Role |
+## 🏗️ How the Workflow Works
+| Transition | Allowed Role | My Implementation |
 | :--- | :--- | :--- |
-| **Draft** | Submitted | Creator |
-| **Draft** | Cancelled | Creator |
-| **Submitted** | Approved | Reviewer |
-| **Submitted** | Rejected | Reviewer |
-| **Submitted** | Cancelled | Creator |
-| **Approved** | *None* | *None* |
-| **Rejected** | *None* | *None* |
-| **Cancelled** | *None* | *None* |
+| **Draft $\rightarrow$ Submitted** | Creator | Moves it to the reviewer's queue. |
+| **Draft $\rightarrow$ Cancelled** | Creator | For when you change your mind early. |
+| **Submitted $\rightarrow$ Approved** | Reviewer | Final approval step. |
+| **Submitted $\rightarrow$ Rejected** | Reviewer | Ends the request lifecycle. |
+| **Submitted $\rightarrow$ Cancelled** | Creator | Creators can still back out before approval. |
 
-## 🏁 Getting Started
+## 🏁 Setting it up locally
+1. **Clone the repo:**
+   ```bash
+   git clone https://github.com/Hari-1718/request-workflow-system.git
+   ```
+2. **Install everything:**
+   ```bash
+   npm install
+   ```
+3. **Run it:**
+   ```bash
+   npm run dev
+   ```
+   Now just go to `http://localhost:3000`!
 
-### 1. Prerequisites
-- Node.js 18+ 
-- npm / yarn / pnpm
+## 📝 My Design Decisions
+- **Why In-Memory?**: The requirement was to run the app without extra infrastructure (like a DB). I implemented a singleton `InMemoryStore` that handles all CRUD operations efficiently for testing.
+- **Mobile First**: I put extra effort into making sure the header and role selector look great on small screens, hiding labels and using icons when space is tight.
+- **Clear Error Handling**: If someone tries an invalid transition (even through the API), I return structured error messages and proper HTTP status codes.
 
-### 2. Installation
-```bash
-git clone <repository-url>
-cd request-workflow-system
-npm install
-```
-
-### 3. Running Locally
-```bash
-npm run dev
-```
-Open [http://localhost:3000](http://localhost:3000) to view the application.
-
-## 📝 Design Decisions & Assumptions
-
-1. **In-Memory Store**: To meet the "run locally without additional infrastructure" requirement, a singleton `InMemoryStore` class was implemented. Data resets on server restart.
-2. **Simulation Mode**: Since a full Auth system (Auth.js/Clerk) was out of scope for a "small full-stack app", a Role Switcher is provided in the header to allow testing the system from both `Creator` and `Reviewer` perspectives.
-3. **Workflow Centralization**: All transition rules are encapsulated in `src/lib/workflow.ts` ensuring consistency between frontend hints and backend enforcement.
-4. **Mock Users**: Two mock users are initialized:
-   - **Alice (Creator)**: `user-1`
-   - **Bob (Reviewer)**: `user-2`
-5. **API Structure**: 
-   - `GET /api/requests`: List all requests.
-   - `POST /api/requests`: Create a new request (Draft).
-   - `PATCH /api/requests/[id]/status`: Update request status with transition validation.
-
-## 🧪 Testing the Workflow
-
-1.  **Start as Alice (Creator)**.
-2.  Fill the "Create New Request" form.
-3.  Click "Submit" on the newly created Draft.
-4.  **Switch to Bob (Reviewer)** using the toggle in the header.
-5.  Observe the "Approve" and "Reject" actions.
-6.  Click "Approve". The request status moves to "Approved" and actions are disabled.
-7.  Verify that trying invalid transitions (e.g., Creator approving) via API returns `403 Forbidden`.
+---
+Managed and built by [Hariprasad](https://github.com/Hari-1718).
