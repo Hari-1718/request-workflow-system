@@ -98,9 +98,9 @@ export default function Home() {
               <div className="bg-white p-3 sm:p-4 rounded-2xl border border-zinc-200 shadow-sm">
                 <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-amber-500 mb-2" />
                 <p className="text-xl sm:text-2xl font-bold">
-                  {requests.filter(r => r.status === 'Submitted').length}
+                  {requests.filter(r => r.status === 'Submitted' || r.status === 'Draft').length}
                 </p>
-                <p className="text-[10px] sm:text-xs text-zinc-400 font-medium">Pending Review</p>
+                <p className="text-[10px] sm:text-xs text-zinc-400 font-medium">Pending Action</p>
               </div>
             </div>
 
